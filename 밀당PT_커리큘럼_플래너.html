@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>밀당PT 커리큘럼 플래너</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding:1.5rem 1rem;}
+.app{max-width:1060px;margin:0 auto;}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap;}
+.topbar h1{font-size:18px;font-weight:500;color:#1a1a1a;flex:1;}
+.upbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid #d0d0cc;border-radius:8px;font-size:12px;cursor:pointer;background:#fff;color:#1a1a1a;white-space:nowrap;}
+.upbtn:hover{background:#f0f0ec;}
+.pill{font-size:11px;padding:3px 10px;border-radius:99px;background:#EEEDFE;color:#3C3489;}
+.layout{display:grid;grid-template-columns:310px 1fr;gap:14px;align-items:start;}
+.panel{border:1px solid #e8e8e4;border-radius:12px;padding:1rem;background:#fff;}
+.sec-label{font-size:11px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:7px;}
+.search-input{width:100%;padding:7px 10px;border:1px solid #e8e8e4;border-radius:8px;font-size:12px;background:#fff;color:#1a1a1a;margin-bottom:7px;outline:none;}
+.search-input:focus{border-color:#AFA9EC;}
+.cur-list{max-height:150px;overflow-y:auto;border:1px solid #e8e8e4;border-radius:8px;margin-bottom:10px;}
+.cur-item{padding:6px 10px;font-size:12px;cursor:pointer;color:#1a1a1a;border-bottom:1px solid #e8e8e4;display:flex;justify-content:space-between;align-items:center;}
+.cur-item:last-child{border-bottom:none;}
+.cur-item:hover{background:#f8f8f6;}
+.selected-curs{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.sel-cur-row{border:1px solid #e8e8e4;border-radius:8px;overflow:hidden;}
+.sel-cur-head{display:flex;align-items:center;gap:6px;padding:6px 9px;background:#f8f8f6;cursor:pointer;}
+.sel-cur-name{flex:1;font-size:12px;font-weight:500;color:#1a1a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.remove-btn{background:none;border:none;cursor:pointer;font-size:15px;color:#aaa;padding:0 2px;line-height:1;}
+.remove-btn:hover{color:#E24B4A;}
+.color-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.dc-panel{padding:8px 9px;border-top:1px solid #e8e8e4;}
+.dc-grid{display:flex;flex-direction:column;gap:3px;max-height:110px;overflow-y:auto;margin-bottom:7px;}
+.dc-row{display:flex;align-items:center;gap:7px;padding:4px 7px;border-radius:6px;font-size:11px;color:#1a1a1a;cursor:pointer;}
+.dc-row:hover{background:#f8f8f6;}
+.day-assign{display:flex;gap:4px;flex-wrap:wrap;}
+.day-btn{display:inline-flex;align-items:center;gap:3px;padding:4px 8px;border:1px solid #e8e8e4;border-radius:99px;font-size:11px;cursor:pointer;background:#fff;color:#888;}
+.day-btn .chk{display:none;width:10px;height:10px;}
+.day-btn.on{border-color:#534AB7;background:#534AB7;color:#fff;}
+.day-btn.on .chk{display:inline-block;}
+.day-off-row{display:flex;gap:4px;flex-wrap:wrap;}
+.off-btn{display:inline-flex;align-items:center;gap:3px;padding:4px 8px;border:1px solid #e8e8e4;border-radius:99px;font-size:11px;cursor:pointer;background:#fff;color:#888;}
+.off-btn .chk{display:none;width:10px;height:10px;}
+.off-btn.on{border-color:#E24B4A;background:#E24B4A;color:#fff;}
+.off-btn.on .chk{display:inline-block;}
+.speed-mini{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.speed-mini label{font-size:11px;color:#888;white-space:nowrap;}
+.speed-mini input[type=range]{flex:1;accent-color:#534AB7;}
+.speed-mini span{font-size:11px;font-weight:500;min-width:28px;color:#1a1a1a;}
+.divider{height:1px;background:#e8e8e4;margin:10px 0;}
+.stu-list{max-height:100px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;margin-bottom:8px;}
+.stu-item{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:8px;cursor:pointer;font-size:12px;color:#1a1a1a;}
+.stu-item:hover{background:#f8f8f6;}
+.stu-item.active{background:#EEEDFE;color:#3C3489;font-weight:500;}
+.stu-avatar{width:22px;height:22px;border-radius:50%;background:#CECBF6;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:#3C3489;flex-shrink:0;}
+.stu-item.active .stu-avatar{background:#534AB7;color:#fff;}
+.field-row{margin-bottom:8px;}
+.field-row label{display:block;font-size:11px;color:#888;margin-bottom:3px;}
+.field-row input{width:100%;padding:5px 9px;border:1px solid #e8e8e4;border-radius:8px;font-size:12px;background:#fff;color:#1a1a1a;outline:none;}
+.field-row input:focus{border-color:#AFA9EC;}
+.gen-btn{width:100%;padding:9px;border:1px solid #AFA9EC;border-radius:8px;background:#EEEDFE;color:#3C3489;font-size:13px;cursor:pointer;margin-top:8px;font-weight:500;}
+.gen-btn:hover{background:#CECBF6;}
+/* 달력 */
+.cal-wrap{border:1px solid #e8e8e4;border-radius:12px;background:#fff;overflow:hidden;}
+.cal-head{display:grid;background:#f8f8f6;}
+.cal-head div{padding:8px 6px;font-size:11px;font-weight:500;color:#888;text-align:center;border-right:1px solid #e8e8e4;}
+.cal-head div:last-child{border-right:none;}
+.week-row{display:grid;border-bottom:1px solid #e8e8e4;}
+.week-row:last-child{border-bottom:none;}
+.wlabel{padding:8px 4px;font-size:10px;font-weight:500;color:#888;border-right:1px solid #e8e8e4;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:10px;}
+.day-cell{padding:6px;border-right:1px solid #e8e8e4;min-height:90px;background:#fff;}
+.day-cell:last-child{border-right:none;}
+.day-cell.absent{background:#fff5f5;}
+.day-num{font-size:10px;color:#aaa;margin-bottom:3px;}
+.sm-tag{font-size:10px;padding:2px 5px;border-radius:4px;margin-bottom:2px;display:block;line-height:1.4;word-break:keep-all;}
+.cal-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #e8e8e4;flex-wrap:wrap;gap:8px;background:#fff;}
+.img-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:1px solid #AFA9EC;border-radius:8px;font-size:12px;cursor:pointer;background:#EEEDFE;color:#3C3489;font-weight:500;}
+.img-btn:hover{background:#CECBF6;}
+.img-btn:disabled{opacity:0.6;cursor:not-allowed;}
+.empty-msg{text-align:center;padding:3rem 1rem;font-size:13px;color:#aaa;line-height:1.8;}
+.notice{font-size:13px;color:#888;padding:2rem;text-align:center;line-height:1.9;background:#fff;border:1px solid #e8e8e4;border-radius:12px;}
+.notice small{font-size:11px;color:#aaa;}
+@media(max-width:680px){
+  .layout{grid-template-columns:1fr;}
+  .topbar h1{font-size:16px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>밀당PT 커리큘럼 플래너</h1>
+    <label class="upbtn">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 4l3-3 3 3M2 10v2a1 1 0 001 1h8a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      커리큘럼 CSV
+      <input type="file" accept=".csv" id="cur-csv" style="display:none" onchange="loadCurCSV(event)">
+    </label>
+    <span class="pill" id="loaded-pill">CSV 미로드</span>
+  </div>
+
+  <div id="notice-area" class="notice">
+    커리큘럼 CSV 파일을 업로드해주세요.<br>
+    <small>형식: curriculum, daily_curriculum, study_module 컬럼 순서</small>
+  </div>
+
+  <div class="layout" id="main-layout" style="display:none">
+    <!-- 왼쪽 패널 -->
+    <div class="panel">
+      <div class="sec-label">커리큘럼 검색 · 추가</div>
+      <input class="search-input" id="cur-search" placeholder="커리큘럼 검색..." oninput="filterCur()">
+      <div class="cur-list" id="cur-list"></div>
+
+      <div class="sec-label">선택된 커리큘럼 <span style="float:right;font-size:11px;color:#aaa;" id="sel-count">0개</span></div>
+      <div class="selected-curs" id="selected-curs">
+        <div style="font-size:12px;color:#aaa;">위 목록에서 클릭해 추가하세요</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sec-label">학생 목록
+        <label class="upbtn" style="float:right;padding:3px 8px;font-size:11px;">
+          <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 4l3-3 3 3M2 10v2a1 1 0 001 1h8a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          학생 CSV
+          <input type="file" accept=".csv" id="stu-csv" style="display:none" onchange="loadStuCSV(event)">
+        </label>
+      </div>
+      <div class="stu-list" id="stu-list">
+        <div style="font-size:12px;color:#aaa;padding:4px;">학생을 추가하거나 CSV를 업로드하세요</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input id="stu-name-input" style="flex:1;padding:5px 9px;border:1px solid #e8e8e4;border-radius:8px;font-size:12px;outline:none;" placeholder="학생 이름..." onkeydown="if(event.key==='Enter')addStudent()">
+        <button onclick="addStudent()" style="padding:5px 10px;border:1px solid #d0d0cc;border-radius:8px;font-size:12px;cursor:pointer;background:#f8f8f6;color:#1a1a1a;">+ 추가</button>
+      </div>
+
+      <div id="stu-settings" style="display:none">
+        <div class="divider"></div>
+        <div class="field-row">
+          <label>학습 시작일</label>
+          <input type="date" id="f-start">
+        </div>
+        <div class="field-row">
+          <label>수업 없는 요일 (클릭 = 제외)</label>
+          <div class="day-off-row" id="day-off-row">
+            <button class="off-btn" data-d="0" onclick="toggleOff(this)">월<svg class="chk" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="off-btn" data-d="1" onclick="toggleOff(this)">화<svg class="chk" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="off-btn" data-d="2" onclick="toggleOff(this)">수<svg class="chk" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="off-btn" data-d="3" onclick="toggleOff(this)">목<svg class="chk" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="off-btn" data-d="4" onclick="toggleOff(this)">금<svg class="chk" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="off-btn" data-d="5" onclick="toggleOff(this)">토<svg class="chk" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="off-btn" data-d="6" onclick="toggleOff(this)">일<svg class="chk" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+        <div class="field-row">
+          <label>결석일 (예: 2025-04-14,2025-04-21)</label>
+          <input type="text" id="f-absent" placeholder="날짜 입력...">
+        </div>
+        <button class="gen-btn" onclick="generateCalendar()">달력 생성</button>
+      </div>
+    </div>
+
+    <!-- 오른쪽 달력 -->
+    <div>
+      <div class="cal-wrap" id="cal-wrap">
+        <div class="empty-msg">왼쪽에서 커리큘럼·학생을 설정하고<br>달력 생성을 누르세요</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS=[
+  {bg:'#EEEDFE',border:'#AFA9EC',text:'#3C3489',dot:'#7F77DD'},
+  {bg:'#E1F5EE',border:'#5DCAA5',text:'#085041',dot:'#1D9E75'},
+  {bg:'#FAECE7',border:'#F0997B',text:'#712B13',dot:'#D85A30'},
+  {bg:'#FAEEDA',border:'#EF9F27',text:'#633806',dot:'#BA7517'},
+  {bg:'#FBEAF0',border:'#ED93B1',text:'#4B1528',dot:'#D4537E'},
+  {bg:'#EAF3DE',border:'#97C459',text:'#173404',dot:'#639922'},
+];
+const DAY_KO=['월','화','수','목','금','토','일'];
+const CHK=`<svg width="10" height="10" viewBox="0 0 10 10" style="display:inline-block;vertical-align:middle;margin-left:2px;"><polyline points="1.5,5 4,7.5 8.5,2.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+let curData={}, selectedCurs=[], students=[], selectedStu=-1, stuSettings={}, offDays=new Set();
+
+/* ── CSV 파싱 ── */
+function parseCSV(text){
+  const lines=text.trim().split(/\r?\n/);
+  const headers=lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,''));
+  return lines.slice(1).map(line=>{
+    const vals=[];let cur='',inQ=false;
+    for(let i=0;i<line.length;i++){
+      const ch=line[i];
+      if(ch==='"'){inQ=!inQ;}
+      else if(ch===','&&!inQ){vals.push(cur.trim());cur='';}
+      else cur+=ch;
+    }
+    vals.push(cur.trim());
+    const obj={};
+    headers.forEach((h,i)=>obj[h]=(vals[i]||'').replace(/^"|"$/g,''));
+    return obj;
+  }).filter(r=>Object.values(r).some(v=>v));
+}
+
+/* ── 커리큘럼 CSV 로드 ── */
+function loadCurCSV(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const rows=parseCSV(ev.target.result);
+    curData={};
+    rows.forEach(r=>{
+      const c=(r['curriculum']||'').trim();
+      const dc=(r['daily_curriculum']||'').trim();
+      const sm=(r['study_module']||'').trim();
+      if(!c||!dc||!sm)return;
+      if(!curData[c])curData[c]={};
+      if(!curData[c][dc])curData[c][dc]=[];
+      curData[c][dc].push(sm);
+    });
+    document.getElementById('loaded-pill').textContent='커리큘럼 '+Object.keys(curData).length+'개';
+    document.getElementById('notice-area').style.display='none';
+    document.getElementById('main-layout').style.display='grid';
+    renderCurList('');
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+/* ── 학생 CSV 로드 ── */
+function loadStuCSV(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    parseCSV(ev.target.result).forEach(r=>{
+      const n=r['이름']||r['name']||Object.values(r)[0];
+      if(n&&!students.includes(n))students.push(n);
+    });
+    renderStuList();
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+function addStudent(){
+  const inp=document.getElementById('stu-name-input');
+  const n=inp.value.trim();
+  if(!n)return;
+  if(!students.includes(n))students.push(n);
+  inp.value='';renderStuList();
+}
+
+/* ── 커리큘럼 목록 렌더 ── */
+function renderCurList(q){
+  const keys=Object.keys(curData).filter(k=>!q||k.toLowerCase().includes(q.toLowerCase()));
+  const el=document.getElementById('cur-list');
+  if(!keys.length){el.innerHTML='<div style="padding:8px 10px;font-size:12px;color:#aaa;">결과 없음</div>';return;}
+  el.innerHTML=keys.map(k=>{
+    const added=selectedCurs.some(s=>s.name===k);
+    return`<div class="cur-item" onclick="addCur('${k.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">
+      <span style="color:${added?'#AFA9EC':'#1a1a1a'};">${k}</span>
+      <span style="font-size:10px;color:#aaa;">${added?'추가됨':Object.values(curData[k]).flat().length+'개'}</span>
+    </div>`;
+  }).join('');
+}
+function filterCur(){renderCurList(document.getElementById('cur-search').value);}
+
+/* ── 커리큘럼 추가/제거 ── */
+function addCur(name){
+  if(selectedCurs.some(s=>s.name===name))return;
+  selectedCurs.push({name,colorIdx:selectedCurs.length%COLORS.length,checkedDCs:new Set(Object.keys(curData[name])),days:new Set([0,1,2,3,4]),speed:1});
+  renderSelectedCurs();renderCurList(document.getElementById('cur-search').value);
+}
+function removeCur(idx){selectedCurs.splice(idx,1);renderSelectedCurs();renderCurList(document.getElementById('cur-search').value);}
+function toggleDC(ci,dc,checked){if(checked)selectedCurs[ci].checkedDCs.add(dc);else selectedCurs[ci].checkedDCs.delete(dc);}
+function setCurSpeed(ci,val){
+  selectedCurs[ci].speed=parseFloat(val);
+  document.getElementById('sv-'+ci).textContent=parseFloat(val).toFixed(1)+'x';
+}
+function toggleCurDay(ci,d){
+  const s=selectedCurs[ci];
+  if(s.days.has(d))s.days.delete(d);else s.days.add(d);
+  renderSelectedCurs();
+  const p=document.getElementById('panel-'+ci);if(p)p.style.display='block';
+}
+function toggleAllDays(ci){
+  const s=selectedCurs[ci];
+  if(s.days.size===7)s.days.clear();else[0,1,2,3,4,5,6].forEach(d=>s.days.add(d));
+  renderSelectedCurs();const p=document.getElementById('panel-'+ci);if(p)p.style.display='block';
+}
+function toggleAllDC(ci){
+  const s=selectedCurs[ci];const dcs=Object.keys(curData[s.name]);
+  if(s.checkedDCs.size===dcs.length)s.checkedDCs.clear();else dcs.forEach(d=>s.checkedDCs.add(d));
+  renderSelectedCurs();const p=document.getElementById('panel-'+ci);if(p)p.style.display='block';
+}
+
+/* ── 선택된 커리큘럼 렌더 ── */
+function renderSelectedCurs(){
+  document.getElementById('sel-count').textContent=selectedCurs.length+'개';
+  const el=document.getElementById('selected-curs');
+  if(!selectedCurs.length){el.innerHTML='<div style="font-size:12px;color:#aaa;">위 목록에서 클릭해 추가하세요</div>';return;}
+  el.innerHTML=selectedCurs.map((s,ci)=>{
+    const col=COLORS[s.colorIdx];
+    const totalSM=[...s.checkedDCs].reduce((a,dc)=>a+(curData[s.name][dc]||[]).length,0);
+    const dcs=Object.keys(curData[s.name]);
+    return`<div class="sel-cur-row">
+      <div class="sel-cur-head" onclick="togglePanel(${ci})">
+        <div class="color-dot" style="background:${col.dot};"></div>
+        <span class="sel-cur-name" title="${s.name}">${s.name}</span>
+        <span style="font-size:10px;color:#aaa;margin-right:4px;">${totalSM}개</span>
+        <button class="remove-btn" onclick="event.stopPropagation();removeCur(${ci})">×</button>
+      </div>
+      <div id="panel-${ci}" class="dc-panel" style="display:none">
+        <div style="font-size:11px;color:#888;margin-bottom:5px;">학습 요일
+          <span style="float:right;font-size:11px;cursor:pointer;color:#534AB7;" onclick="toggleAllDays(${ci})">전체</span>
+        </div>
+        <div class="day-assign" style="margin-bottom:6px;">
+          ${DAY_KO.map((dn,di)=>{const on=s.days.has(di);return`<button class="day-btn${on?' on':''}" onclick="toggleCurDay(${ci},${di})">${dn}${on?CHK:''}</button>`;}).join('')}
+        </div>
+        <div class="speed-mini">
+          <label>속도</label>
+          <input type="range" min="0.5" max="3" step="0.5" value="${s.speed}" oninput="setCurSpeed(${ci},this.value)">
+          <span id="sv-${ci}">${parseFloat(s.speed).toFixed(1)}x</span>
+        </div>
+        <div style="font-size:11px;color:#888;margin:8px 0 5px;">Daily curriculum
+          <span style="float:right;font-size:11px;cursor:pointer;color:#534AB7;" onclick="toggleAllDC(${ci})">전체</span>
+        </div>
+        <div class="dc-grid">
+          ${dcs.map(dc=>`<label class="dc-row">
+            <input type="checkbox" ${s.checkedDCs.has(dc)?'checked':''} onchange="toggleDC(${ci},'${dc.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}',this.checked)" style="accent-color:#534AB7;width:12px;height:12px;flex-shrink:0;cursor:pointer;">
+            <span style="flex:1;">${dc}</span>
+            <span style="font-size:10px;color:#aaa;">${(curData[s.name][dc]||[]).length}개</span>
+          </label>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function togglePanel(ci){const p=document.getElementById('panel-'+ci);p.style.display=p.style.display==='none'?'block':'none';}
+
+/* ── 수업 없는 요일 ── */
+function toggleOff(btn){
+  const d=parseInt(btn.dataset.d);
+  if(offDays.has(d)){offDays.delete(d);btn.classList.remove('on');}
+  else{offDays.add(d);btn.classList.add('on');}
+}
+
+/* ── 학생 목록 렌더 ── */
+function renderStuList(){
+  const el=document.getElementById('stu-list');
+  if(!students.length){el.innerHTML='<div style="font-size:12px;color:#aaa;padding:4px;">학생이 없습니다</div>';return;}
+  el.innerHTML=students.map((s,i)=>`<div class="stu-item${selectedStu===i?' active':''}" onclick="selectStu(${i})">
+    <div class="stu-avatar">${s.slice(0,2)}</div><span>${s}</span>
+  </div>`).join('');
+}
+function selectStu(i){
+  selectedStu=i;renderStuList();
+  document.getElementById('stu-settings').style.display='block';
+  const s=stuSettings[i]||{absent:'',startDate:''};
+  stuSettings[i]=s;
+  document.getElementById('f-absent').value=s.absent;
+  document.getElementById('f-start').value=s.startDate||todayStr();
+}
+
+/* ── 날짜 유틸 ── */
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function getStartDate(){
+  const val=document.getElementById('f-start').value;
+  if(val)return new Date(val+'T00:00:00');
+  const d=new Date();d.setHours(0,0,0,0);
+  const day=d.getDay();d.setDate(d.getDate()+(day===0?-6:1-day));return d;
+}
+
+/* ── 달력 생성 ── */
+function generateCalendar(){
+  if(!selectedCurs.length){alert('커리큘럼을 선택해주세요');return;}
+  if(selectedStu<0){alert('학생을 선택해주세요');return;}
+  const absent=document.getElementById('f-absent').value;
+  const startDate=document.getElementById('f-start').value;
+  stuSettings[selectedStu]={absent,startDate};
+  const absentSet=new Set(absent.split(',').map(x=>x.trim()).filter(Boolean));
+
+  const curQueues=selectedCurs.map(s=>({
+    ...s,
+    sms:[...s.checkedDCs].flatMap(dc=>(curData[s.name][dc]||[]).map(sm=>({sm,dc}))),
+    idx:0,buffer:0,col:COLORS[s.colorIdx]
+  }));
+
+  const start=getStartDate();
+  const weeks=[];
+  let d=new Date(start);d.setHours(0,0,0,0);
+
+  for(let w=0;w<4;w++){
+    const days=[];
+    for(let di=0;di<7;di++){
+      const date=new Date(d);
+      const jsDay=date.getDay();
+      const dayIdx=jsDay===0?6:jsDay-1;
+      const ds=fmt(date);
+      const isAbsent=absentSet.has(ds);
+      const isOff=offDays.has(dayIdx);
+      const assignments=[];
+      if(!isAbsent&&!isOff){
+        curQueues.forEach(q=>{
+          if(!q.days.has(dayIdx)||q.idx>=q.sms.length)return;
+          q.buffer+=q.speed;
+          while(q.buffer>=1&&q.idx<q.sms.length){
+            assignments.push({item:q.sms[q.idx],col:q.col,curName:q.name});
+            q.idx++;q.buffer-=1;
+          }
+        });
+      }
+      days.push({date,ds,isAbsent,isOff,assignments,dayIdx});
+      d.setDate(d.getDate()+1);
+    }
+    weeks.push(days);
+  }
+
+  const stuName=students[selectedStu];
+  const showDays=[0,1,2,3,4,5,6].filter(di=>!offDays.has(di));
+  const gridTpl=`60px repeat(${showDays.length},1fr)`;
+
+  let html=`<div class="cal-toolbar">
+    <div>
+      <span style="font-size:14px;font-weight:500;">${stuName}</span>
+      <span style="font-size:12px;color:#888;margin-left:8px;">${selectedCurs.map(s=>s.name).join(' · ')}</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      ${selectedCurs.map((s,ci)=>{
+        const col=COLORS[s.colorIdx];
+        const done=curQueues[ci].idx;
+        const total=curQueues[ci].sms.length;
+        return`<span style="font-size:11px;padding:2px 8px;border-radius:99px;background:${col.bg};color:${col.text};border:1px solid ${col.border};">${s.name.split(')').pop().trim()} ${done}/${total} · ${parseFloat(s.speed).toFixed(1)}x</span>`;
+      }).join('')}
+      <button class="img-btn" id="export-btn" onclick="exportImage()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="7" r="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 9l2-2.5 2 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        이미지 저장
+      </button>
+    </div>
+  </div>
+  <div id="cal-grid-area">
+  <div class="cal-head" style="grid-template-columns:${gridTpl}">
+    <div>주차</div>${showDays.map(di=>`<div>${DAY_KO[di]}</div>`).join('')}
+  </div>`;
+
+  weeks.forEach((days,wi)=>{
+    const vis=days.filter(day=>showDays.includes(day.dayIdx));
+    if(!vis.length)return;
+    const first=vis[0].date,last=vis[vis.length-1].date;
+    html+=`<div class="week-row" style="grid-template-columns:${gridTpl}">
+      <div class="wlabel"><span>${wi+1}주</span><span>${first.getMonth()+1}/${first.getDate()}</span><span>~${last.getMonth()+1}/${last.getDate()}</span></div>`;
+    vis.forEach(day=>{
+      html+=`<div class="day-cell${day.isAbsent?' absent':''}">
+        <div class="day-num">${day.date.getMonth()+1}/${day.date.getDate()}</div>
+        ${day.isAbsent?'<span class="sm-tag" style="background:#F7C1C1;color:#A32D2D;">결석</span>':''}
+        ${day.assignments.map(a=>`<span class="sm-tag" style="background:${a.col.bg};color:${a.col.text};border:1px solid ${a.col.border};" title="${a.curName} / ${a.item.dc}">${a.item.sm}</span>`).join('')}
+      </div>`;
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  document.getElementById('cal-wrap').innerHTML=html;
+}
+
+/* ── 이미지 저장 ── */
+function exportImage(){
+  const btn=document.getElementById('export-btn');
+  const gridEl=document.getElementById('cal-grid-area');
+  if(!gridEl){alert('먼저 달력을 생성해주세요');return;}
+  btn.textContent='생성 중...';btn.disabled=true;
+
+  const W=gridEl.offsetWidth, H=gridEl.offsetHeight;
+  const canvas=document.createElement('canvas');
+  const dpr=Math.min(window.devicePixelRatio||2,2);
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+
+  const svgData=buildSVG(gridEl,W,H);
+  const blob=new Blob([svgData],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const img=new Image();
+  img.onload=()=>{
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+    ctx.drawImage(img,0,0,W,H);
+    URL.revokeObjectURL(url);
+    const link=document.createElement('a');
+    const stuName=selectedStu>=0?students[selectedStu]:'학습플랜';
+    link.download=stuName+'_4주플랜.png';
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+    btn.innerHTML='<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="5" cy="7" r="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 9l2-2.5 2 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg> 이미지 저장';
+    btn.disabled=false;
+  };
+  img.onerror=()=>{
+    URL.revokeObjectURL(url);
+    btn.textContent='이미지 저장';btn.disabled=false;
+    openPrintWindow(gridEl);
+  };
+  img.src=url;
+}
+
+function buildSVG(el,W,H){
+  const xmlns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(xmlns,'svg');
+  svg.setAttribute('xmlns',xmlns);
+  svg.setAttribute('width',W);svg.setAttribute('height',H);
+  const fo=document.createElementNS(xmlns,'foreignObject');
+  fo.setAttribute('width',W);fo.setAttribute('height',H);
+  const div=document.createElement('div');
+  div.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+  div.style.cssText=`width:${W}px;font-family:sans-serif;font-size:12px;background:#fff;`;
+  div.innerHTML=el.innerHTML;
+  fo.appendChild(div);svg.appendChild(fo);
+  return new XMLSerializer().serializeToString(svg);
+}
+
+/* 폴백: 인쇄 창 */
+function openPrintWindow(el){
+  const w=window.open('','_blank');
+  if(!w){alert('팝업이 차단되었습니다. 브라우저 팝업 허용 후 다시 시도해주세요.');return;}
+  const stuName=selectedStu>=0?students[selectedStu]:'학습플랜';
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${stuName}_4주플랜</title>
+  <style>
+    body{font-family:sans-serif;font-size:12px;background:#fff;padding:16px;}
+    .cal-head,.week-row{display:grid;}
+    .cal-head div,.wlabel,.day-cell{border:1px solid #e8e8e4;padding:6px;}
+    .cal-head{background:#f8f8f6;}
+    .day-num{font-size:10px;color:#aaa;margin-bottom:3px;}
+    .sm-tag{font-size:10px;padding:2px 5px;border-radius:4px;margin-bottom:2px;display:block;line-height:1.4;}
+    .absent{background:#fff5f5;}
+    .wlabel{font-size:10px;color:#888;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:10px;}
+    @media print{button{display:none!important;}}
+  </style></head><body>
+  <button onclick="window.print()" style="margin-bottom:12px;padding:6px 16px;cursor:pointer;font-size:13px;">인쇄 / PDF 저장</button>
+  ${el.outerHTML}
+  </body></html>`);
+  w.document.close();
+}
+</script>
+</body>
+</html>
